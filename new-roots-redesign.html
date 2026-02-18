@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>New Roots - The Road to a New Start</title>
+    <script src="https://unpkg.com/peerjs@1.5.0/dist/peerjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            position: fixed;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #F8F9FA;
+            color: #212529;
+        }
+
+        .screen {
+            display: none;
+            height: 100vh;
+            height: 100dvh;
+            flex-direction: column;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* Landing Screen */
+        .landing-screen {
+            padding: 40px 20px;
+            text-align: center;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #DC3545 0%, #C82333 100%);
+            border-radius: 20px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+        }
+
+        .title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 16px;
+            color: #6C757D;
+            margin-bottom: 40px;
+        }
+
+        .how-to-play {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            text-align: left;
+        }
+
+        .how-to-play h2 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #212529;
+        }
+
+        .how-to-item {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            align-items: start;
+        }
+
+        .how-to-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .how-to-number {
+            width: 28px;
+            height: 28px;
+            background: #DC3545;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .how-to-text {
+            flex: 1;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #495057;
+        }
+
+        .episode-preview {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            text-align: left;
+        }
+
+        .episode-preview h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #212529;
+        }
+
+        .episode-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 14px;
+            color: #495057;
+        }
+
+        .episode-number {
+            color: #DC3545;
+            font-weight: 600;
+        }
+
+        .get-started-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #DC3545 0%, #C82333 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 16px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+            transition: transform 0.2s;
+        }
+
+        .get-started-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Role Selection Screen */
+        .role-screen {
+            padding: 40px 20px;
+            text-align: center;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #6C757D;
+        }
+
+        .role-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .role-subtitle {
+            font-size: 16px;
+            color: #6C757D;
+            margin-bottom: 40px;
+        }
+
+        .role-btn {
+            width: 100%;
+            background: white;
+            border: 2px solid #E9ECEF;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .role-btn:hover {
+            border-color: #DC3545;
+            background: #FFF5F5;
+        }
+
+        .role-btn h3 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #212529;
+            margin-bottom: 8px;
+        }
+
+        .role-btn p {
+            font-size: 14px;
+            color: #6C757D;
+        }
+
+        /* Waiting Screen */
+        .waiting-screen {
+            padding: 40px 20px;
+            text-align: center;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .qr-container {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            margin: 30px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .qr-code {
+            margin: 20px 0;
+        }
+
+        .connection-id {
+            font-size: 24px;
+            font-weight: 700;
+            color: #DC3545;
+            letter-spacing: 2px;
+            font-family: 'Courier New', monospace;
+            margin: 20px 0;
+        }
+
+        .waiting-text {
+            font-size: 18px;
+            color: #6C757D;
+            margin: 20px 0;
+        }
+
+        .cancel-btn {
+            background: #E9ECEF;
+            color: #495057;
+            border: none;
+            border-radius: 12px;
+            padding: 14px 32px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Game Screen */
+        .game-screen {
+            background: white;
+        }
+
+        .game-header {
+            background: linear-gradient(135deg, #DC3545 0%, #C82333 100%);
+            color: white;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .episode-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .episode-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .episode-location {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            padding: 16px 20px;
+            background: #F8F9FA;
+            border-bottom: 1px solid #E9ECEF;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #6C757D;
+            text-transform: uppercase;
+        }
+
+        .situation-box {
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        .situation-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #212529;
+            margin-bottom: 16px;
+        }
+
+        .situation-text {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #495057;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .choices {
+            padding: 20px;
+        }
+
+        .choice-card {
+            background: white;
+            border: 2px solid #E9ECEF;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .choice-card:hover {
+            border-color: #DC3545;
+            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.1);
+        }
+
+        .choice-card.selected {
+            border-color: #DC3545;
+            background: #FFF5F5;
+        }
+
+        .choice-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #212529;
+            margin-bottom: 8px;
+        }
+
+        .choice-desc {
+            font-size: 14px;
+            color: #6C757D;
+            margin-bottom: 12px;
+        }
+
+        .choice-impacts {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .impact-tag {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .impact-positive {
+            background: #D4EDDA;
+            color: #155724;
+        }
+
+        .impact-negative {
+            background: #F8D7DA;
+            color: #721C24;
+        }
+
+        .impact-neutral {
+            background: #E9ECEF;
+            color: #495057;
+        }
+
+        .confirm-btn {
+            width: calc(100% - 40px);
+            margin: 0 20px 20px;
+            background: linear-gradient(135deg, #DC3545 0%, #C82333 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 16px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+        }
+
+        .confirm-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Landing Screen -->
+<div id="landingScreen" class="screen active">
+    <div class="landing-screen">
+        <div class="logo">🍁</div>
+        <h1 class="title">New Roots</h1>
+        <p class="subtitle">The Road to a new start</p>
+
+        <div class="how-to-play">
+            <h2>How to Play</h2>
+            <div class="how-to-item">
+                <div class="how-to-number">1</div>
+                <div class="how-to-text">Two Roles, Life partnership: One of you will be the HOST, and the other will be the GUEST</div>
+            </div>
+            <div class="how-to-item">
+                <div class="how-to-number">2</div>
+                <div class="how-to-text">You submit your choice and wait for your partner</div>
+            </div>
+            <div class="how-to-item">
+                <div class="how-to-number">3</div>
+                <div class="how-to-text">If timer runs out before you agree, a choice is picked at random</div>
+            </div>
+            <div class="how-to-item">
+                <div class="how-to-number">4</div>
+                <div class="how-to-text">All choices have different impact on money, stress, relationship and trust</div>
+            </div>
+        </div>
+
+        <div class="episode-preview">
+            <h3>Episodes</h3>
+            <div class="episode-item">
+                <span><span class="episode-number">1.</span> First Night</span>
+            </div>
+            <div class="episode-item">
+                <span><span class="episode-number">2.</span> Phone Plans</span>
+            </div>
+            <div class="episode-item">
+                <span><span class="episode-number">3.</span> SIN Registration</span>
+            </div>
+            <div class="episode-item">
+                <span>...and 7 more episodes</span>
+            </div>
+        </div>
+
+        <button class="get-started-btn" id="getStartedBtn">Get Started</button>
+    </div>
+</div>
+
+<!-- Role Selection Screen -->
+<div id="roleScreen" class="screen">
+    <div class="role-screen">
+        <button class="back-btn" id="backBtn">←</button>
+        <h1 class="role-title">Choose Your Role</h1>
+        <p class="role-subtitle">One player hosts, one player joins</p>
+
+        <button class="role-btn" id="hostBtn">
+            <h3>🎮 Host Game</h3>
+            <p>Start a new game and share the code</p>
+        </button>
+
+        <button class="role-btn" id="joinBtn">
+            <h3>📱 Join Game</h3>
+            <p>Enter your partner's game code</p>
+        </button>
+    </div>
+</div>
+
+<!-- Join Screen -->
+<div id="joinScreen" class="screen">
+    <div class="role-screen">
+        <button class="back-btn" id="backFromJoinBtn">←</button>
+        <h1 class="role-title">Join Game</h1>
+        <p class="role-subtitle">Enter your partner's code</p>
+
+        <div class="qr-container">
+            <input type="text" id="joinCodeInput" placeholder="Enter 6-digit code"
+                   style="width: 100%; padding: 16px; font-size: 24px; text-align: center;
+                          border: 2px solid #E9ECEF; border-radius: 12px; letter-spacing: 3px;
+                          font-family: 'Courier New', monospace; text-transform: uppercase;
+                          margin-bottom: 20px;">
+            <button class="get-started-btn" id="connectBtn">Connect to Game</button>
+            <p class="waiting-text" id="joinStatus"></p>
+        </div>
+    </div>
+</div>
+
+<!-- Waiting Screen (Host) -->
+<div id="waitingScreen" class="screen">
+    <div class="waiting-screen">
+        <button class="back-btn" id="backFromWaitingBtn">←</button>
+        <h1 class="role-title">Waiting for Partner</h1>
+        <p class="role-subtitle">Share this code or QR code</p>
+
+        <div class="qr-container">
+            <div class="qr-code" id="qrcode"></div>
+            <div class="connection-id" id="connectionId">---</div>
+            <p class="waiting-text">👆 Scan QR code or share the 6-digit code above</p>
+            <p style="font-size: 14px; color: #6C757D; margin-top: 10px;">Partner should enter this code in "Join Game"</p>
+        </div>
+
+        <button class="cancel-btn" id="cancelBtn">Cancel</button>
+    </div>
+</div>
+
+<!-- Game Screen -->
+<div id="gameScreen" class="screen">
+    <div class="game-header">
+        <div class="header-top">
+            <span class="episode-badge" id="episodeBadge">Episode 1 of 10</span>
+        </div>
+        <h2 class="episode-title" id="episodeTitle">First Night</h2>
+        <p class="episode-location" id="episodeLocation">Toronto Pearson Airport · 11:00 PM</p>
+    </div>
+
+    <div class="stats-bar">
+        <div class="stat">
+            <div class="stat-value" id="money">$5,000</div>
+            <div class="stat-label">Money</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value" id="stress">75%</div>
+            <div class="stat-label">Stress</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value" id="relationship">90%</div>
+            <div class="stat-label">Relationship</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value" id="trust">85%</div>
+            <div class="stat-label">Trust</div>
+        </div>
+    </div>
+
+    <div class="situation-box">
+        <h3 class="situation-title" id="situationTitle">Where will you stay tonight?</h3>
+        <p class="situation-text" id="situationText">You've just landed in Toronto. It's late, you're exhausted, and you need to decide where to spend your first night in Canada.</p>
+    </div>
+
+    <div class="choices" id="choicesContainer">
+        <!-- Choices will be inserted here -->
+    </div>
+
+    <button class="confirm-btn" id="confirmBtn" disabled>Confirm Choice</button>
+</div>
+
+<script>
+(function() {
+    'use strict';
+
+    // Game state
+    let peer = null;
+    let conn = null;
+    let isHost = false;
+    let currentEpisode = 0;
+    let myChoice = null;
+    let partnerChoice = null;
+    let gameStats = {
+        money: 5000,
+        stress: 75,
+        relationship: 90,
+        trust: 85
+    };
+
+    // Episode data (simplified - only first 3 for demo)
+    const episodes = [
+        {
+            id: 1,
+            title: "First Night",
+            location: "Toronto Pearson Airport · 11:00 PM",
+            situation: "Where will you stay tonight?",
+            description: "You've just landed in Toronto. It's late, you're exhausted, and you need to decide where to spend your first night in Canada.",
+            choices: [
+                {
+                    title: "Budget Hotel",
+                    description: "Find a cheap hotel near the airport. Safe but expensive for your budget.",
+                    impacts: [
+                        { type: "negative", label: "💰 -$120" },
+                        { type: "positive", label: "😰 -10% Stress" }
+                    ],
+                    effect: { money: -120, stress: -10 }
+                },
+                {
+                    title: "Community Shelter",
+                    description: "Stay at a newcomer shelter. Free, but might feel uncomfortable.",
+                    impacts: [
+                        { type: "positive", label: "💰 Free" },
+                        { type: "negative", label: "😰 +15% Stress" },
+                        { type: "positive", label: "🤝 +5% Trust" }
+                    ],
+                    effect: { stress: 15, trust: 5 }
+                },
+                {
+                    title: "Friend's Couch",
+                    description: "Call a distant relative. They might help, but you'd owe them a favor.",
+                    impacts: [
+                        { type: "positive", label: "💰 Free" },
+                        { type: "neutral", label: "❤️ Relationship impact" }
+                    ],
+                    effect: { relationship: -10 }
+                }
+            ]
+        }
+    ];
+
+    // Screen navigation
+    function showScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+    }
+
+    // Initialize PeerJS
+    function initPeer(role) {
+        isHost = (role === 'host');
+        console.log('Initializing peer as:', role);
+
+        peer = new Peer({
+            config: {
+                iceServers: [
+                    { urls: 'stun:stun.l.google.com:19302' },
+                    { urls: 'stun:stun1.l.google.com:19302' }
+                ]
+            }
+        });
+
+        peer.on('open', (id) => {
+            console.log('Peer connected with ID:', id);
+            if (isHost) {
+                const shortId = id.substring(0, 6).toUpperCase();
+                document.getElementById('connectionId').textContent = shortId;
+                generateQR(id);
+                console.log('Host waiting for connection...');
+            }
+        });
+
+        peer.on('connection', (connection) => {
+            console.log('Incoming connection from:', connection.peer);
+            conn = connection;
+            setupConnection();
+            setTimeout(() => {
+                showScreen('gameScreen');
+                loadEpisode(0);
+            }, 500);
+        });
+
+        peer.on('error', (err) => {
+            console.error('PeerJS Error:', err);
+            alert('Connection error: ' + err.type + '. Please try again.');
+        });
+    }
+
+    // Generate QR code
+    function generateQR(peerId) {
+        setTimeout(() => {
+            const qrContainer = document.getElementById('qrcode');
+            qrContainer.innerHTML = '';
+            console.log('Generating QR for peer ID:', peerId);
+
+            const shortCode = peerId.substring(0, 6).toUpperCase();
+            const currentUrl = window.location.href;
+            const isHosted = currentUrl.startsWith('http://') || currentUrl.startsWith('https://');
+
+            let qrData;
+            if (isHosted) {
+                // If hosted, create full URL for auto-open
+                const baseUrl = currentUrl.split('?')[0].split('#')[0];
+                qrData = `${baseUrl}?join=${peerId}`;
+                console.log('QR code with URL:', qrData);
+                document.querySelector('.waiting-text').innerHTML = '👆 Scan QR to auto-open game, or share code';
+            } else {
+                // If local file, just use code
+                qrData = shortCode;
+                console.log('QR code with code only:', shortCode);
+                document.querySelector('.waiting-text').innerHTML = '👆 Scan QR for code, then open game manually';
+            }
+
+            try {
+                new QRCode(qrContainer, {
+                    text: qrData,
+                    width: 200,
+                    height: 200,
+                    colorDark: "#DC3545",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+                console.log('QR code generated successfully');
+            } catch (error) {
+                console.error('QR generation error:', error);
+                qrContainer.innerHTML = '<p style="color: #DC3545;">QR code generation failed</p>';
+            }
+        }, 500);
+    }
+
+    // Setup connection handlers
+    function setupConnection() {
+        console.log('Setting up connection handlers');
+
+        conn.on('open', () => {
+            console.log('Connection opened successfully!');
+            if (!isHost) {
+                showScreen('gameScreen');
+                loadEpisode(0);
+            }
+        });
+
+        conn.on('data', (data) => {
+            console.log('Received data:', data);
+            if (data.type === 'choice') {
+                partnerChoice = data.choice;
+                checkBothChosen();
+            }
+        });
+
+        conn.on('close', () => {
+            console.log('Connection closed');
+            alert('Partner disconnected');
+            if (peer) peer.destroy();
+            showScreen('landingScreen');
+        });
+
+        conn.on('error', (err) => {
+            console.error('Connection error:', err);
+        });
+    }
+
+    // Load episode
+    function loadEpisode(index) {
+        const episode = episodes[index];
+        document.getElementById('episodeBadge').textContent = `Episode ${episode.id} of 10`;
+        document.getElementById('episodeTitle').textContent = episode.title;
+        document.getElementById('episodeLocation').textContent = episode.location;
+        document.getElementById('situationTitle').textContent = episode.situation;
+        document.getElementById('situationText').textContent = episode.description;
+
+        // Render choices
+        const container = document.getElementById('choicesContainer');
+        container.innerHTML = '';
+
+        episode.choices.forEach((choice, idx) => {
+            const card = document.createElement('div');
+            card.className = 'choice-card';
+            card.dataset.index = idx;
+            card.innerHTML = `
+                <div class="choice-title">${choice.title}</div>
+                <div class="choice-desc">${choice.description}</div>
+                <div class="choice-impacts">
+                    ${choice.impacts.map(imp => `
+                        <span class="impact-tag impact-${imp.type}">${imp.label}</span>
+                    `).join('')}
+                </div>
+            `;
+            card.addEventListener('click', () => selectChoice(idx));
+            container.appendChild(card);
+        });
+
+        myChoice = null;
+        partnerChoice = null;
+        document.getElementById('confirmBtn').disabled = true;
+    }
+
+    // Select choice
+    function selectChoice(index) {
+        myChoice = index;
+
+        document.querySelectorAll('.choice-card').forEach((card, idx) => {
+            card.classList.toggle('selected', idx === index);
+        });
+
+        document.getElementById('confirmBtn').disabled = false;
+    }
+
+    // Confirm choice
+    function confirmChoice() {
+        if (myChoice === null) return;
+
+        document.getElementById('confirmBtn').disabled = true;
+        document.getElementById('confirmBtn').textContent = 'Waiting for partner...';
+
+        if (conn && conn.open) {
+            conn.send({ type: 'choice', choice: myChoice });
+        }
+
+        checkBothChosen();
+    }
+
+    // Check if both chosen
+    function checkBothChosen() {
+        if (myChoice !== null && partnerChoice !== null) {
+            applyChoice();
+        }
+    }
+
+    // Apply choice effects
+    function applyChoice() {
+        const episode = episodes[currentEpisode];
+        const choice = episode.choices[myChoice];
+
+        // Apply effects
+        if (choice.effect.money) gameStats.money += choice.effect.money;
+        if (choice.effect.stress) gameStats.stress += choice.effect.stress;
+        if (choice.effect.relationship) gameStats.relationship += choice.effect.relationship;
+        if (choice.effect.trust) gameStats.trust += choice.effect.trust;
+
+        updateStats();
+
+        // Move to next episode or end game
+        setTimeout(() => {
+            currentEpisode++;
+            if (currentEpisode < episodes.length) {
+                loadEpisode(currentEpisode);
+                document.getElementById('confirmBtn').textContent = 'Confirm Choice';
+            } else {
+                alert('Game Complete! Thanks for playing!');
+                showScreen('landingScreen');
+            }
+        }, 2000);
+    }
+
+    // Update stats display
+    function updateStats() {
+        document.getElementById('money').textContent = `$${gameStats.money.toLocaleString()}`;
+        document.getElementById('stress').textContent = `${gameStats.stress}%`;
+        document.getElementById('relationship').textContent = `${gameStats.relationship}%`;
+        document.getElementById('trust').textContent = `${gameStats.trust}%`;
+    }
+
+    // Event listeners
+    document.getElementById('getStartedBtn').addEventListener('click', () => {
+        showScreen('roleScreen');
+    });
+
+    document.getElementById('backBtn').addEventListener('click', () => {
+        showScreen('landingScreen');
+    });
+
+    document.getElementById('hostBtn').addEventListener('click', () => {
+        initPeer('host');
+        showScreen('waitingScreen');
+    });
+
+    document.getElementById('joinBtn').addEventListener('click', () => {
+        showScreen('joinScreen');
+    });
+
+    document.getElementById('backFromJoinBtn').addEventListener('click', () => {
+        showScreen('roleScreen');
+    });
+
+    document.getElementById('connectBtn').addEventListener('click', () => {
+        const code = document.getElementById('joinCodeInput').value.trim();
+        const statusEl = document.getElementById('joinStatus');
+
+        if (!code) {
+            statusEl.textContent = '⚠️ Please enter a code';
+            statusEl.style.color = '#DC3545';
+            return;
+        }
+
+        statusEl.textContent = '🔄 Connecting...';
+        statusEl.style.color = '#6C757D';
+
+        console.log('Attempting to join with code:', code);
+        initPeer('join');
+
+        // Wait for peer to be ready
+        peer.on('open', (myId) => {
+            console.log('My peer ID:', myId);
+            console.log('Connecting to:', code.toLowerCase());
+
+            conn = peer.connect(code.toLowerCase());
+            setupConnection();
+
+            setTimeout(() => {
+                if (!conn || !conn.open) {
+                    statusEl.textContent = '❌ Connection failed. Check the code and try again.';
+                    statusEl.style.color = '#DC3545';
+                }
+            }, 5000);
+        });
+    });
+
+    document.getElementById('backFromWaitingBtn').addEventListener('click', () => {
+        if (peer) peer.destroy();
+        showScreen('roleScreen');
+    });
+
+    document.getElementById('cancelBtn').addEventListener('click', () => {
+        if (peer) peer.destroy();
+        showScreen('roleScreen');
+    });
+
+    document.getElementById('confirmBtn').addEventListener('click', confirmChoice);
+
+    // Check for join parameter in URL (auto-join from QR scan)
+    function checkUrlForAutoJoin() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const joinCode = urlParams.get('join');
+
+        if (joinCode) {
+            console.log('Auto-join detected! Code:', joinCode);
+            // Navigate to join screen and start connection
+            showScreen('joinScreen');
+            document.getElementById('joinCodeInput').value = joinCode.substring(0, 6).toUpperCase();
+
+            // Auto-connect
+            setTimeout(() => {
+                const statusEl = document.getElementById('joinStatus');
+                statusEl.textContent = '🔄 Auto-connecting from QR scan...';
+                statusEl.style.color = '#6C757D';
+
+                initPeer('join');
+
+                peer.on('open', (myId) => {
+                    console.log('Auto-joining with peer:', myId);
+                    conn = peer.connect(joinCode);
+                    setupConnection();
+
+                    setTimeout(() => {
+                        if (!conn || !conn.open) {
+                            statusEl.textContent = '❌ Auto-connect failed. Click "Connect to Game" to retry.';
+                            statusEl.style.color = '#DC3545';
+                        }
+                    }, 5000);
+                });
+            }, 1000);
+        }
+    }
+
+    // Run auto-join check on page load
+    checkUrlForAutoJoin();
+})();
+</script>
+
+</body>
+</html>
